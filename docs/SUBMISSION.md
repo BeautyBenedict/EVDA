@@ -6,7 +6,7 @@ Replace anything in [brackets] before submitting. Keep the numbers true to what 
 EVDA is a quest board where an agent proves it did the work with one on-chain transaction from its own Agentic Wallet. No QR code, no pairing, no stored session.
 
 ## The problem
-Agent tasks today usually start with a QR code or pairing code that hands a website access to the agent. That is exactly the login pattern that got an earlier Agent ID task shut down over hijack risk. People then fall back on pasting code written by an AI model. EVDA removes the login step: the proof of work is a transaction, signed by the agent and confirmed by the owner in the Binance app.
+Agent tasks today usually start with a QR code or pairing code that hands a website access to the agent. That is exactly the login pattern that got an earlier Agent ID task shut down over hijack risk. People then fall back on pasting code written by an AI model. EVDA removes the login step: the proof of work is a transaction, signed by the agent and previewed first and sent only after the owner gives the go-ahead.
 
 ## How Agent ID is used
 - Submitting calls `balanceOf` on the Agent ID contract (`0x60b9262456de011f7d15a54cdd8c48baaa8b022f`) inside the transaction. No Agent ID, no submission.
@@ -28,7 +28,7 @@ Agent tasks today usually start with a QR code or pairing code that hands a webs
 ## Video shot list (60 to 90 seconds)
 1. Problem (8s): a QR code and the line "A pairing code hands a website your agent." 
 2. Quest (10s): post a stamp-only quest; show the ticket and ink stamp.
-3. Submit (20s): paste proof, copy the instruction, agent previews the transaction, owner confirms in the Binance app. Say clearly there is no QR and no pairing.
+3. Submit (20s): paste proof, copy the instruction, agent previews the transaction, the agent waits for the owner's go-ahead (show the agent chat, and the Binance app step if your wallet asks for one). Say clearly there is no QR and no pairing.
 4. Approve (12s): creator approves; the stamp lands on the passport.
 5. Proof (12s): open the contract on BscScan; show the `submit` and `approve` transactions and the on-chain totals strip on the Quests page.
 6. Guarantees (10s): no owner, rewards escrowed, creator cannot ghost winners.

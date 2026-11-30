@@ -11,7 +11,7 @@ Projects run "agent tasks" (post on X, test a product, give feedback) and need t
 | Step | What happens | Agent ID role |
 | --- | --- | --- |
 | 1. Create | A project posts a quest and escrows the rewards in the contract | none required |
-| 2. Submit | The holder's agent calls `submit(questId, proofURI)` from its own Agentic Wallet; the user confirms in the Binance app | **Gate:** `balanceOf(msg.sender) > 0`. One submission per ID, so one human, one entry |
+| 2. Submit | The holder's agent calls `submit(questId, proofURI)` from its own Agentic Wallet; the agent previews, then waits for the user's go-ahead in chat | **Gate:** `balanceOf(msg.sender) > 0`. One submission per ID, so one human, one entry |
 | 3. Review | The creator approves or rejects each submission | |
 | 4. Payout | `approve` pays the reward from escrow | **Payee check:** pays only if the submitter still holds an Agent ID, so a hijacked agent can't redirect rewards |
 | 5. Record | Each approval adds a stamp to the holder's address | **Reputation** that can't be reset with a fresh wallet |
@@ -30,7 +30,7 @@ No QR code, no pairing code, no session, and no server ever holds authority over
 | Rule | Status |
 | --- | --- |
 | No QR / pairing logins, no stored sessions | None used. Submissions are plain transactions |
-| No bypassing user confirmation | The contract can't move user assets; the user confirms every submit in the Binance app |
+| No bypassing user confirmation | The contract can't move user assets; the agent shows a preview and waits for the user's go-ahead before every submit |
 | No unauthorized transfers or unlimited approvals | Contract never pulls user funds except the creator's own deposit in `createQuest`, for the exact amount, in the same transaction |
 | Owner permissions disclosed | There are none (see `SECURITY.md`) |
 | No Binance/BNB brand impersonation | Project name and UI use neither |
@@ -49,6 +49,6 @@ An Agent ID lives in the Agentic Wallet, which cannot connect to websites. EVDA 
 
 What the owner should know before enabling it:
 - Developer Mode must be switched on in the Agentic Wallet settings. It has a balance cap, shows a risk warning, and stays active for 7 days, extended by each successful use.
-- The agent previews the transaction first (parsed call, simulation, risk flags). Nothing is signed or broadcast until the owner confirms in the Binance app.
+- The agent previews the transaction first (parsed call, simulation, risk flags). Nothing is signed or broadcast until the owner gives the go-ahead in the agent chat. In our own test the Developer Mode call needed no extra Binance app confirmation (`requireConfirmation: false`), so the chat go-ahead is the confirmation step.
 - The `submit` call sends no BNB (value 0) and grants no token approvals.
 - Turn Developer Mode off again when you are done.

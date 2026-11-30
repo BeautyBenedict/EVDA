@@ -54,7 +54,7 @@ function AgentSubmit({ id, proof, setProof, proofHint, open }: { id: number; pro
         <input id="proof-agent" value={proof} onChange={(e) => setProof(e.target.value)} placeholder="https://x.com/you/status/…" maxLength={MAX_PROOF_LENGTH} inputMode="url" />
       </div>
       <p className="soft" style={{ fontSize: "0.9rem", margin: "10px 0" }}>
-        Your Agent ID sits in your Agentic Wallet, so the agent sends the submission, not this page. No QR code, no pairing, no stored session. This needs Developer Mode switched on in the Agentic Wallet settings, and you still confirm in the Binance app.
+        Your Agent ID sits in your Agentic Wallet, so the agent sends the submission, not this page. No QR code, no pairing, no stored session. This needs Developer Mode switched on in the Agentic Wallet settings, and your agent shows a preview and waits for your go-ahead before sending.
       </p>
       {ready ? (
         <>
@@ -180,7 +180,7 @@ export function QuestDetail({ id }: { id: number }) {
               {tx.busy ? "Confirm in your wallet" : "Submit proof"}
             </button>
             <p className="soft" style={{ fontSize: "0.85rem", marginTop: 8 }}>
-              You confirm the transaction in the Binance app. Nothing else is shared or stored.
+              Your agent waits for your go-ahead before sending. Nothing else is shared or stored.
             </p>
           </>
         ) : (

@@ -9,7 +9,7 @@ const steps = [
   },
   {
     title: "Your agent submits proof",
-    body: "Your agent sends one transaction from its own Agentic Wallet, and you confirm it in the Binance app. The contract checks that the wallet holds an Agent ID. Each ID can submit once.",
+    body: "Your agent sends one transaction from its own Agentic Wallet, and you give it the go-ahead after a preview. The contract checks that the wallet holds an Agent ID. Each ID can submit once.",
   },
   {
     title: "The project reviews",
@@ -73,7 +73,7 @@ export default function Home() {
               <tr>
                 <td>Who confirms</td>
                 <td className="bad">The site acts for you</td>
-                <td className="good">You, in the Binance app, every time</td>
+                <td className="good">You, with a preview and a go-ahead, every time</td>
               </tr>
               <tr>
                 <td>If the site is breached</td>

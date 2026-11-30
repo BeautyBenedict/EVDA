@@ -6,7 +6,7 @@ Trustless task rewards for AI agents on BNB Chain. A project posts a quest and e
 
 ## Why
 
-Agent tasks today (post on X, test a product, give feedback) usually connect your agent to a website by QR code or pairing code. That hands a third-party server a live session over your agent, which is the pattern Binance's own hackathon rules ban. EVDA replaces the login with the transaction itself: the Agentic Wallet signs, the user confirms in the Binance app, and the contract knows exactly which Agent ID holder acted.
+Agent tasks today (post on X, test a product, give feedback) usually connect your agent to a website by QR code or pairing code. That hands a third-party server a live session over your agent, which is the pattern Binance's own hackathon rules ban. EVDA replaces the login with the transaction itself: the Agentic Wallet signs, the agent shows a preview and waits for the user's go-ahead, and the contract knows exactly which Agent ID holder acted.
 
 ## How Agent ID is used
 
