@@ -31,6 +31,8 @@ Details and the red-line checklist: [`docs/AGENT_ID_INTEGRATION.md`](docs/AGENT_
 | Agent skill (natural-language submit via Agentic Wallet) | Planned |
 | Web app (browse quests, submit, stamps) | Done, in `web/`. Deploy to Vercel with root directory `web`. Shows labelled sample data until `NEXT_PUBLIC_EVDA_ADDRESS` is set |
 
+Live app: https://web-vxmg.vercel.app · Submission notes: [`docs/SUBMISSION.md`](docs/SUBMISSION.md)
+
 Contract address (BNB Smart Chain mainnet): [`0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0`](https://bscscan.com/address/0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0) · [Sourcify](https://repo.sourcify.dev/56/0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0/)
 
 ## Develop

@@ -115,3 +115,25 @@ export async function fetchPassport(address: Address): Promise<Passport> {
     : [];
   return { address, holder, stamps: Number(stamps), quests };
 }
+
+export type Stats = { quests: number; submissions: number; holders: number; approved: number };
+
+/** Live totals read straight from the contract, so judges can see real usage without an indexer. */
+export async function fetchStats(): Promise<Stats> {
+  const count = Number(await publicClient.readContract({ ...evda, functionName: "questCount" }));
+  if (count === 0) return { quests: 0, submissions: 0, holders: 0, approved: 0 };
+  const ids = Array.from({ length: count }, (_, i) => i + 1);
+  const totals = (await mc(ids.map((id) => ({ ...evda, functionName: "submitterCount", args: [BigInt(id)] })))) as bigint[];
+  const lists = (await mc(
+    ids.map((id, i) => ({ ...evda, functionName: "getSubmitters", args: [BigInt(id), 0n, BigInt(Math.min(Number(totals[i]), 200))] })),
+  )) as Address[][];
+  const everyone = new Set(lists.flat().map((a) => a.toLowerCase()));
+  const all = Array.from(everyone) as Address[];
+  const st = all.length ? ((await mc(all.map((a) => ({ ...evda, functionName: "stamps", args: [a] })))) as bigint[]) : [];
+  return {
+    quests: count,
+    submissions: totals.reduce((n, t) => n + Number(t), 0),
+    holders: everyone.size,
+    approved: st.reduce((n, t) => n + Number(t), 0),
+  };
+}

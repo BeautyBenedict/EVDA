@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { QuestTicket } from "../../components/QuestTicket";
-import { fetchQuests } from "../../lib/chain";
-import { EVDA_ADDRESS } from "../../lib/config";
+import { fetchQuests, fetchStats, type Stats } from "../../lib/chain";
+import { EVDA_ADDRESS, PREVIEW } from "../../lib/config";
 import { phaseOf } from "../../lib/format";
 import type { Quest } from "../../lib/types";
 
@@ -20,8 +20,10 @@ export default function QuestsPage() {
   const [quests, setQuests] = useState<Quest[]>();
   const [error, setError] = useState<string>();
   const [filter, setFilter] = useState<Filter>("open");
+  const [stats, setStats] = useState<Stats>();
 
   useEffect(() => {
+    if (!PREVIEW) fetchStats().then(setStats).catch(() => undefined);
     fetchQuests()
       .then(setQuests)
       .catch((e: unknown) => {
@@ -38,6 +40,12 @@ export default function QuestsPage() {
         <h1>Quests</h1>
         <p className="soft measure">Each quest has its reward locked in the contract. Submit proof from your agent&rsquo;s wallet. Only Agent ID holders can enter.</p>
       </div>
+
+      {stats && (
+        <p className="soft" style={{ margin: "0 0 18px", fontSize: "0.95rem" }}>
+          On-chain so far: {stats.quests} {stats.quests === 1 ? "quest" : "quests"}, {stats.submissions} {stats.submissions === 1 ? "submission" : "submissions"} from {stats.holders} {stats.holders === 1 ? "wallet" : "wallets"}, {stats.approved} {stats.approved === 1 ? "stamp" : "stamps"} issued.
+        </p>
+      )}
 
       <div className="tabs" role="group" aria-label="Filter quests">
         {TABS.map((t) => (

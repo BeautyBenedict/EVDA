@@ -237,7 +237,7 @@ export function QuestDetail({ id }: { id: number }) {
                 <div className="sub-actions">
                   {!PREVIEW && s.status === 1 && isCreator && (
                     <>
-                      <button className="btn btn-sm btn-primary" disabled={tx.busy} onClick={() => act(() => w.write("approve", [BigInt(id), s.submitter]), "Approved and paid.")}>
+                      <button className="btn btn-sm btn-primary" disabled={tx.busy} onClick={() => act(() => w.write("approve", [BigInt(id), s.submitter]), quest.reward > 0n ? "Approved and paid." : "Approved. Stamp added to their passport.")}>
                         Approve
                       </button>
                       <button className="btn btn-sm btn-danger" disabled={tx.busy} onClick={() => act(() => w.write("reject", [BigInt(id), s.submitter]), "Rejected. They can resubmit before the deadline.")}>
