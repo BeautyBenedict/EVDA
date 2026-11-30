@@ -1,11 +1,17 @@
-import { createPublicClient, http, type Address } from "viem";
+import { createPublicClient, fallback, http, type Address } from "viem";
 import { AGENT_ID_ADDRESS, CHAIN, EVDA_ADDRESS, PREVIEW, RPC_URL } from "./config";
 import { evdaAbi } from "./abi";
 import { decodeMeta } from "./metadata";
 import * as preview from "./preview";
 import type { Passport, Quest, SubStatus, Submission } from "./types";
 
-export const publicClient = createPublicClient({ chain: CHAIN, transport: http(RPC_URL) });
+export const publicClient = createPublicClient({ chain: CHAIN, transport: fallback(
+    [RPC_URL, "https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://1rpc.io/bnb", "https://bsc-dataseed.bnbchain.org"]
+      .filter((u, i, a) => a.indexOf(u) === i)
+      .map((u) => http(u, { timeout: 8_000, retryCount: 1 })),
+    { rank: false },
+  ),
+});
 
 const evda = { address: EVDA_ADDRESS as Address, abi: evdaAbi } as const;
 
