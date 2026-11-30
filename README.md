@@ -27,11 +27,11 @@ Details and the red-line checklist: [`docs/AGENT_ID_INTEGRATION.md`](docs/AGENT_
 | Piece | State |
 | --- | --- |
 | `EvdaQuests` contract | Done, 28 passing tests |
-| BNB Chain deployment + BscScan verification | **Not yet deployed** ([`docs/DEPLOY.md`](docs/DEPLOY.md)) |
+| BNB Chain deployment | Deployed on BNB Smart Chain mainnet, source-verified on Sourcify. BscScan verification pending |
 | Agent skill (natural-language submit via Agentic Wallet) | Planned |
 | Web app (browse quests, submit, stamps) | Done, in `web/`. Deploy to Vercel with root directory `web`. Shows labelled sample data until `NEXT_PUBLIC_EVDA_ADDRESS` is set |
 
-Contract address: _pending deployment_
+Contract address (BNB Smart Chain mainnet): [`0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0`](https://bscscan.com/address/0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0) · [Sourcify](https://repo.sourcify.dev/56/0x42D3cC8AE69D57bA9c6F71156792330FDA92e5d0/)
 
 ## Develop
 
