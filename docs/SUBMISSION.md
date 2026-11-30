@@ -35,7 +35,7 @@ Agent tasks today usually start with a QR code or pairing code that hands a webs
 Record real screens, not mockups. Do not use Binance or BNB Chain logos as your own branding.
 
 ## Before you submit
-- [ ] BscScan source verification done
+- [x] BscScan source verification done
 - [ ] At least 30 real Agent ID interactions, from real holders, doing real quests
 - [ ] Numbers in the post match the on-chain totals strip
 - [ ] X post with #BinanceWalletHackathon #AgenticWallet, linking the repo and demo

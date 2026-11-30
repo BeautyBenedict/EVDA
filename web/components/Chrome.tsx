@@ -25,7 +25,7 @@ export function Footer() {
         <div style={{ display: "grid", gap: 6 }}>
           <a href={REPO_URL}>Source code on GitHub</a>
           <a href={`${REPO_URL}/blob/main/SECURITY.md`}>Owner permissions: none</a>
-          {EVDA_ADDRESS ? <a href={`https://bscscan.com/address/${EVDA_ADDRESS}#code`}>Contract on BscScan</a> : <span>Contract: pending deployment</span>}
+          {EVDA_ADDRESS ? <a href={`https://bscscan.com/address/${EVDA_ADDRESS}#code`}>Verified contract on BscScan</a> : <span>Contract: pending deployment</span>}
           <Link href="/quests">Browse quests</Link>
         </div>
       </div>
