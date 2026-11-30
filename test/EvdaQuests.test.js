@@ -65,7 +65,7 @@ describe("EvdaQuests", () => {
       await expect(quests.createQuest(ZERO, r, 0, deadline, URI, { value: 0 })).to.be.revertedWithCustomError(quests, "BadParams");
       await expect(quests.createQuest(ZERO, r, 1, 1n, URI, { value: r })).to.be.revertedWithCustomError(quests, "BadParams");
       await expect(quests.createQuest(ZERO, r, 1, deadline, "", { value: r })).to.be.revertedWithCustomError(quests, "BadParams");
-      await expect(quests.createQuest(ZERO, r, 1, deadline, "x".repeat(257), { value: r })).to.be.revertedWithCustomError(quests, "BadParams");
+      await expect(quests.createQuest(ZERO, r, 1, deadline, "x".repeat(1025), { value: r })).to.be.revertedWithCustomError(quests, "BadParams");
       await expect(quests.createQuest(ZERO, r, 10001, deadline, URI, { value: r * 10001n })).to.be.revertedWithCustomError(quests, "BadParams");
     });
 
@@ -204,6 +204,32 @@ describe("EvdaQuests", () => {
       await quests.connect(alice).submit(1n, PROOF);
       await quests.approve(1n, alice.address);
       expect(await quests.stamps(alice.address)).to.equal(1n);
+    });
+  });
+
+  describe("enumeration for UIs", () => {
+    it("lists submitters in order, once each, with paging", async () => {
+      const { quests, alice, bob, carol, questId } = await withNativeQuest(ethers.parseEther("0.1"), 3);
+      await quests.connect(alice).submit(questId, PROOF);
+      await quests.connect(bob).submit(questId, PROOF);
+      await quests.reject(questId, alice.address);
+      await quests.connect(alice).submit(questId, "https://x.com/alice/status/2"); // resubmit: not listed twice
+      await quests.connect(carol).submit(questId, PROOF);
+      expect(await quests.submitterCount(questId)).to.equal(3n);
+      expect(await quests.getSubmitters(questId, 0, 10)).to.deep.equal([alice.address, bob.address, carol.address]);
+      expect(await quests.getSubmitters(questId, 1, 1)).to.deep.equal([bob.address]);
+      expect(await quests.getSubmitters(questId, 5, 10)).to.deep.equal([]);
+    });
+
+    it("records one stamped quest id per approval", async () => {
+      const { quests, alice, deadline } = await loadFixture(deploy);
+      await quests.createQuest(ZERO, 0, 5, deadline, URI);
+      await quests.createQuest(ZERO, 0, 5, deadline, URI);
+      await quests.connect(alice).submit(1n, PROOF);
+      await quests.connect(alice).submit(2n, PROOF);
+      await quests.approve(2n, alice.address);
+      await quests.approve(1n, alice.address);
+      expect(await quests.stampedQuestIds(alice.address)).to.deep.equal([2n, 1n]);
     });
   });
 

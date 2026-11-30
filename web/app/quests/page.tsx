@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { QuestTicket } from "../../components/QuestTicket";
+import { fetchQuests } from "../../lib/chain";
+import { phaseOf } from "../../lib/format";
+import type { Quest } from "../../lib/types";
+
+type Filter = "open" | "review" | "ended" | "all";
+const TABS: { id: Filter; label: string }[] = [
+  { id: "open", label: "Open" },
+  { id: "review", label: "In review" },
+  { id: "ended", label: "Ended" },
+  { id: "all", label: "All" },
+];
+
+export default function QuestsPage() {
+  const [quests, setQuests] = useState<Quest[]>();
+  const [error, setError] = useState<string>();
+  const [filter, setFilter] = useState<Filter>("open");
+
+  useEffect(() => {
+    fetchQuests()
+      .then(setQuests)
+      .catch(() => setError("Couldn't load quests from BNB Chain. Check your connection and refresh."));
+  }, []);
+
+  const shown = quests?.filter((q) => filter === "all" || phaseOf(q) === filter);
+
+  return (
+    <div className="wrap">
+      <div className="page-head">
+        <h1>Quests</h1>
+        <p className="soft measure">Each quest has its reward locked in the contract. Submit proof from your agent&rsquo;s wallet. Only Agent ID holders can enter.</p>
+      </div>
+
+      <div className="tabs" role="group" aria-label="Filter quests">
+        {TABS.map((t) => (
+          <button key={t.id} className="tab" aria-pressed={filter === t.id} onClick={() => setFilter(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {error && <p className="msg err">{error}</p>}
+      {!quests && !error && <p className="soft">Loading quests</p>}
+
+      {shown && (
+        <div className="board">
+          {shown.length === 0 ? (
+            <div className="empty">
+              <h3 style={{ marginBottom: 8 }}>{filter === "open" ? "No open quests right now." : "Nothing here yet."}</h3>
+              <p className="soft" style={{ marginBottom: 16 }}>
+                {quests && quests.length === 0 ? "Post the first quest and lock a reward for it." : "Try another filter, or post a quest of your own."}
+              </p>
+              <Link href="/create" className="btn btn-primary">
+                Post a quest
+              </Link>
+            </div>
+          ) : (
+            shown.map((q) => <QuestTicket key={q.id} quest={q} />)
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

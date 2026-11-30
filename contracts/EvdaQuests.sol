@@ -57,7 +57,8 @@ contract EvdaQuests {
     /// @notice After submitDeadline + REVIEW_WINDOW, anyone can settle a still-pending
     ///         submission in the submitter's favour, so a creator cannot ghost winners.
     uint64 public constant REVIEW_WINDOW = 7 days;
-    uint256 public constant MAX_URI_LENGTH = 256;
+    uint256 public constant MAX_URI_LENGTH = 256; // proof links
+    uint256 public constant MAX_METADATA_LENGTH = 1024; // quest description (may be an inline data: URI)
     uint32 public constant MAX_WINNERS_LIMIT = 10_000;
 
     uint256 public questCount;
@@ -66,6 +67,10 @@ contract EvdaQuests {
 
     mapping(uint256 => Quest) private _quests;
     mapping(uint256 => mapping(address => Submission)) private _submissions;
+    /// @dev Every address that ever submitted to a quest, in order (lets UIs list submissions without an indexer).
+    mapping(uint256 => address[]) private _submitters;
+    /// @dev Quest ids a holder has been approved for (one entry per stamp).
+    mapping(address => uint256[]) private _stampedQuestIds;
 
     uint256 private _lock = 1;
 
@@ -141,7 +146,7 @@ contract EvdaQuests {
     ) external payable nonReentrant returns (uint256 questId) {
         if (
             maxWinners == 0 || maxWinners > MAX_WINNERS_LIMIT || submitDeadline <= block.timestamp
-                || bytes(metadataURI).length == 0 || bytes(metadataURI).length > MAX_URI_LENGTH
+                || bytes(metadataURI).length == 0 || bytes(metadataURI).length > MAX_METADATA_LENGTH
         ) revert BadParams();
 
         uint256 total = reward * maxWinners; // checked arithmetic: reverts on overflow
@@ -188,6 +193,7 @@ contract EvdaQuests {
         Submission storage s = _submissions[questId][msg.sender];
         if (s.status != Status.None && s.status != Status.Rejected) revert AlreadySubmitted();
 
+        if (s.status == Status.None) _submitters[questId].push(msg.sender);
         s.status = Status.Pending;
         s.proofURI = proofURI;
         q.pending += 1;
@@ -261,6 +267,27 @@ contract EvdaQuests {
         return (s.status, s.proofURI);
     }
 
+    function submitterCount(uint256 questId) external view returns (uint256) {
+        return _submitters[questId].length;
+    }
+
+    /// @notice Page through the addresses that submitted to a quest (oldest first).
+    function getSubmitters(uint256 questId, uint256 start, uint256 limit) external view returns (address[] memory out) {
+        address[] storage all = _submitters[questId];
+        if (start >= all.length) return new address[](0);
+        uint256 end = start + limit;
+        if (end > all.length) end = all.length;
+        out = new address[](end - start);
+        for (uint256 i = start; i < end; i++) {
+            out[i - start] = all[i];
+        }
+    }
+
+    /// @notice Quest ids this address has been approved for — one per stamp.
+    function stampedQuestIds(address holder) external view returns (uint256[] memory) {
+        return _stampedQuestIds[holder];
+    }
+
     // ───────────────────────────── internals ─────────────────────────────
 
     function _approve(uint256 questId, address submitter, bool afterWindow) private {
@@ -277,6 +304,7 @@ contract EvdaQuests {
         q.pending -= 1;
         q.slotsLeft -= 1;
         stamps[submitter] += 1;
+        _stampedQuestIds[submitter].push(questId);
 
         // interaction
         if (q.reward > 0) _pay(q.token, submitter, q.reward);
