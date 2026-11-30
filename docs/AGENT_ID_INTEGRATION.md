@@ -42,3 +42,13 @@ No QR code, no pairing code, no session, and no server ever holds authority over
 
 - The contract can't verify an off-chain action such as an X post. Quest creators review submissions, and the anti-ghosting claim protects submitters from silent creators.
 - Quests should be real work (posts, feedback, testing), not payment for contract interactions to inflate metrics.
+
+## How an agent submits (Developer Mode)
+
+An Agent ID lives in the Agentic Wallet, which cannot connect to websites. EVDA therefore never asks a website to hold or pair with the agent. The holder's agent sends one on-chain transaction, `submit(questId, proofURI)`, through the Agentic Wallet's Developer Mode contract-call flow on BNB Smart Chain (chain 56). The quest page builds the exact instruction and calldata for the agent to use.
+
+What the owner should know before enabling it:
+- Developer Mode must be switched on in the Agentic Wallet settings. It has a balance cap, shows a risk warning, and stays active for 7 days, extended by each successful use.
+- The agent previews the transaction first (parsed call, simulation, risk flags). Nothing is signed or broadcast until the owner confirms in the Binance app.
+- The `submit` call sends no BNB (value 0) and grants no token approvals.
+- Turn Developer Mode off again when you are done.

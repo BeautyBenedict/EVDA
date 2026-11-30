@@ -36,7 +36,7 @@ function AgentSubmit({ id, proof, setProof, proofHint, open }: { id: number; pro
   const ready = p.length > 0 && p.length <= MAX_PROOF_LENGTH;
   const data = ready ? encodeFunctionData({ abi: evdaAbi, functionName: "submit", args: [BigInt(id), p] }) : "";
   const prompt = ready
-    ? `Using my Agentic Wallet, send a transaction on BNB Smart Chain (chain 56) to ${EVDA_ADDRESS} with value 0 and this data: ${data}. It calls submit(${id}, "${p}") on the EVDA quest contract. Show me the transaction details and wait for me to confirm in the Binance app.`
+    ? `Using my Agentic Wallet's Developer Mode contract-call flow, preview and then send a transaction on BSC (chain 56). --to ${EVDA_ADDRESS}, --inputData ${data}, value 0. It calls submit(${id}, "${p}") on the EVDA quest contract. Show me the parsed transaction and simulation first, and send nothing until I confirm.`
     : "";
   const copy = async (text: string, key: string) => {
     try {
@@ -54,7 +54,7 @@ function AgentSubmit({ id, proof, setProof, proofHint, open }: { id: number; pro
         <input id="proof-agent" value={proof} onChange={(e) => setProof(e.target.value)} placeholder="https://x.com/you/status/…" maxLength={MAX_PROOF_LENGTH} inputMode="url" />
       </div>
       <p className="soft" style={{ fontSize: "0.9rem", margin: "10px 0" }}>
-        Your Agent ID sits in your Agentic Wallet, so the agent sends the submission, not this page. No QR code, no pairing, no stored session. You still confirm in the Binance app.
+        Your Agent ID sits in your Agentic Wallet, so the agent sends the submission, not this page. No QR code, no pairing, no stored session. This needs Developer Mode switched on in the Agentic Wallet settings, and you still confirm in the Binance app.
       </p>
       {ready ? (
         <>
