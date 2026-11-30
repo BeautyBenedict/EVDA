@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { QuestTicket } from "../../components/QuestTicket";
 import { fetchQuests } from "../../lib/chain";
+import { EVDA_ADDRESS } from "../../lib/config";
 import { phaseOf } from "../../lib/format";
 import type { Quest } from "../../lib/types";
 
@@ -23,7 +24,10 @@ export default function QuestsPage() {
   useEffect(() => {
     fetchQuests()
       .then(setQuests)
-      .catch(() => setError("Couldn't load quests from BNB Chain. Check your connection and refresh."));
+      .catch((e: unknown) => {
+        const why = e instanceof Error ? (e.message.split("\n")[0] ?? "").slice(0, 160) : "";
+        setError(`Couldn't load quests from BNB Chain. ${why} (contract ${EVDA_ADDRESS || "not set"})`);
+      });
   }, []);
 
   const shown = quests?.filter((q) => filter === "all" || phaseOf(q) === filter);
