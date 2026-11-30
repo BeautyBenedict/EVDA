@@ -22,8 +22,8 @@ export default function CreatePage() {
   const [description, setDescription] = useState("");
   const [proofHint, setProofHint] = useState("");
   const [link, setLink] = useState("");
-  const [reward, setReward] = useState("0.01");
-  const [winners, setWinners] = useState("10");
+  const [reward, setReward] = useState("0.002");
+  const [winners, setWinners] = useState("5");
   const [deadline, setDeadline] = useState(defaultDeadline);
   const [created, setCreated] = useState(false);
 

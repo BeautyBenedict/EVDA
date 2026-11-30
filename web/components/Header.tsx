@@ -33,7 +33,7 @@ function ConnectButton() {
     <button className="btn" onClick={w.disconnect} title="Disconnect from EVDA">
       <span className="mono" style={{ fontSize: "0.82rem" }}>{shortAddr(w.address)}</span>
       <span style={{ fontSize: "0.8rem", color: w.holder === false ? "#ffb4a8" : "#b6f0d6" }}>
-        {w.holder === undefined ? "Checking" : w.holder ? "Agent ID" : "No Agent ID"}
+        {w.holder === undefined ? "Checking" : w.holder ? "Agent ID" : "Not an agent wallet"}
       </span>
     </button>
   );

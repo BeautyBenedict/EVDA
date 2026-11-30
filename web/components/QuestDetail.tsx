@@ -8,7 +8,9 @@ import { fetchQuest, fetchSubmissions } from "../lib/chain";
 import { dateLabel, formatReward, nowSec, phaseOf, shortAddr, timeLeft } from "../lib/format";
 import { questMrz } from "../lib/mrz";
 import { safeHref } from "../lib/metadata";
-import { MAX_PROOF_LENGTH, PREVIEW, REVIEW_WINDOW_SECONDS } from "../lib/config";
+import { encodeFunctionData } from "viem";
+import { evdaAbi } from "../lib/abi";
+import { EVDA_ADDRESS, MAX_PROOF_LENGTH, PREVIEW, REVIEW_WINDOW_SECONDS } from "../lib/config";
 import { useTx } from "../lib/useTx";
 import { useWallet } from "../lib/wallet";
 import type { Quest, Submission } from "../lib/types";
@@ -24,6 +26,47 @@ function ProofLink({ uri }: { uri: string }) {
     </a>
   ) : (
     <span>{uri}</span>
+  );
+}
+
+function AgentSubmit({ id, proof, setProof, proofHint, open }: { id: number; proof: string; setProof: (v: string) => void; proofHint?: string; open: boolean }) {
+  const [copied, setCopied] = useState<string>();
+  if (!open) return <p className="msg">Submissions are closed for this quest.</p>;
+  const p = proof.trim();
+  const ready = p.length > 0 && p.length <= MAX_PROOF_LENGTH;
+  const data = ready ? encodeFunctionData({ abi: evdaAbi, functionName: "submit", args: [BigInt(id), p] }) : "";
+  const prompt = ready
+    ? `Using my Agentic Wallet, send a transaction on BNB Smart Chain (chain 56) to ${EVDA_ADDRESS} with value 0 and this data: ${data}. It calls submit(${id}, "${p}") on the EVDA quest contract. Show me the transaction details and wait for me to confirm in the Binance app.`
+    : "";
+  const copy = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(undefined), 1800);
+    } catch {
+      /* clipboard blocked: the text is still selectable */
+    }
+  };
+  return (
+    <div>
+      <div className="field" style={{ border: "2px solid var(--ink)", background: "var(--paper)" }}>
+        <label htmlFor="proof-agent">{proofHint || "Link to your proof"}</label>
+        <input id="proof-agent" value={proof} onChange={(e) => setProof(e.target.value)} placeholder="https://x.com/you/status/…" maxLength={MAX_PROOF_LENGTH} inputMode="url" />
+      </div>
+      <p className="soft" style={{ fontSize: "0.9rem", margin: "10px 0" }}>
+        Your Agent ID sits in your Agentic Wallet, so the agent sends the submission, not this page. No QR code, no pairing, no stored session. You still confirm in the Binance app.
+      </p>
+      {ready ? (
+        <>
+          <textarea readOnly value={prompt} rows={6} style={{ width: "100%", font: "inherit", fontSize: "0.85rem", padding: 10 }} onFocus={(e) => e.currentTarget.select()} />
+          <button className="btn btn-primary" style={{ marginTop: 10, width: "100%" }} onClick={() => copy(prompt, "p")}>
+            {copied === "p" ? "Copied" : "Copy instruction for your agent"}
+          </button>
+        </>
+      ) : (
+        <p className="msg">Paste your proof link above and the instruction for your agent appears here.</p>
+      )}
+    </div>
   );
 }
 
@@ -81,12 +124,16 @@ export function QuestDetail({ id }: { id: number }) {
 
   function ActionArea() {
     if (PREVIEW) return <p className="msg">Submitting opens once the contract is deployed. These are sample quests.</p>;
-    if (!w.hasProvider) return <p className="msg">Open EVDA inside your wallet&rsquo;s browser to connect and submit.</p>;
-    if (!w.address)
+    if (!w.hasProvider || !w.address)
       return (
-        <button className="btn btn-primary" onClick={() => w.connect().catch(() => undefined)} disabled={w.connecting}>
-          Connect wallet
-        </button>
+        <div>
+          <AgentSubmit id={id} proof={proof} setProof={setProof} proofHint={q.meta.proofHint} open={canSubmit} />
+          {w.hasProvider && (
+            <button className="btn" style={{ marginTop: 14 }} onClick={() => w.connect().catch(() => undefined)} disabled={w.connecting}>
+              Or connect a wallet to post or review quests
+            </button>
+          )}
+        </div>
       );
     if (!w.chainOk)
       return (
@@ -97,7 +144,14 @@ export function QuestDetail({ id }: { id: number }) {
     if (isCreator) return <p className="msg">You posted this quest. Review submissions below.</p>;
     if (w.holder === undefined) return <p className="msg">Checking your Agent ID</p>;
     if (w.holder === false)
-      return <p className="msg err">This wallet has no Agent ID. Claim one in the Binance app under Wallet, then the Agent ID banner. One per person.</p>;
+      return (
+        <div>
+          <p className="msg">
+            This connected wallet has no Agent ID. Your Agent ID lives in your Agentic Wallet, which acts through your agent and can&rsquo;t connect to websites. Submit from the agent instead:
+          </p>
+          <AgentSubmit id={id} proof={proof} setProof={setProof} proofHint={q.meta.proofHint} open={canSubmit} />
+        </div>
+      );
 
     if (mine?.status === 2)
       return (

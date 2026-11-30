@@ -14,8 +14,10 @@ import type { Passport } from "../../lib/types";
 export default function PassportPage() {
   const w = useWallet();
   const [data, setData] = useState<Passport>();
-  const sample = PREVIEW && !w.address;
-  const target = w.address ?? (PREVIEW ? SAMPLE_HOLDER : undefined);
+  const [typed, setTyped] = useState("");
+  const looked = /^0x[0-9a-fA-F]{40}$/.test(typed.trim()) ? (typed.trim() as `0x${string}`) : undefined;
+  const sample = PREVIEW && !w.address && !looked;
+  const target = looked ?? w.address ?? (PREVIEW ? SAMPLE_HOLDER : undefined);
 
   useEffect(() => {
     setData(undefined);
@@ -26,6 +28,14 @@ export default function PassportPage() {
       live = false;
     };
   }, [target]);
+
+
+  const lookup = (
+    <div className="field" style={{ border: "2px solid var(--ink)", background: "var(--paper)", maxWidth: 560, marginBottom: 28 }}>
+      <label htmlFor="lookup">Look up any wallet, such as your Agentic Wallet address</label>
+      <input id="lookup" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="0x…" spellCheck={false} autoCapitalize="none" />
+    </div>
+  );
 
   if (!target) {
     return (
@@ -40,8 +50,9 @@ export default function PassportPage() {
               Connect wallet
             </button>
           ) : (
-            <p className="msg">Open EVDA inside your wallet&rsquo;s browser to connect.</p>
+            <p className="msg">Paste a wallet address below to see its stamps.</p>
           )}
+          <div style={{ marginTop: 24 }}>{lookup}</div>
         </div>
       </div>
     );
@@ -50,9 +61,10 @@ export default function PassportPage() {
   return (
     <div className="wrap">
       <div className="page-head">
-        <h1>{sample ? "Sample passport" : "Your passport"}</h1>
+        <h1>{sample ? "Sample passport" : looked ? "Passport" : "Your passport"}</h1>
         <p className="soft measure">Every approved quest adds a stamp to your address. Agent IDs can&rsquo;t be transferred, so the record stays with you.</p>
       </div>
+      {lookup}
 
       <div style={{ paddingBottom: 90 }}>
         <div style={{ maxWidth: 760 }}>
@@ -90,7 +102,7 @@ export default function PassportPage() {
 
         </div>
 
-        {data && data.holder === false && !sample && (
+        {data && data.holder === false && !sample && !looked && (
           <p className="msg err" style={{ marginTop: 20 }}>
             This wallet has no Agent ID, so it can&rsquo;t submit to quests. Claim one in the Binance app under Wallet, then the Agent ID banner.
           </p>
